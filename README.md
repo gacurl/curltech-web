@@ -4,7 +4,7 @@
 
 ## Hosting and repository status
 
-Vercel is the current commercial production host. The approved target is a portable Next.js static export served by Cloudflare Workers Static Assets. Static export is pending implementation and verification. DNS authority migration and website cutover are separate operations, each requiring owner approval.
+Vercel is the current commercial production host. The approved target is the Next.js static export served by Cloudflare Workers Static Assets. DNS authority migration and website cutover are separate operations, each requiring owner approval.
 
 `gregcurl.dev` is the professional website. Its existing GitHub Pages site remains in service through acceptance of its replacement, which will use a separate repository, deployment, and rollback path. [Architecture decision](https://github.com/gacurl/gacurl-web/issues/76#issuecomment-7355715598)
 
@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Run `npm run build` to check the current production build. The checked-in app requires no project-specific environment variables for development or builds. See the [environment and configuration contract](docs/environment-contract.md).
+Use Node.js 20.9 or later. Run `npm ci` and `npm run build` to generate the deployable `out/` directory. No project-specific environment variables are required. For local export checks, serve `out/` with a static file server that resolves extensionless page URLs and returns HTTP 404 for missing files. See the [routing example and verification results](docs/hosting-strategy.md#static-export) and the [environment and configuration contract](docs/environment-contract.md).
 
 ## Repository documentation
 
