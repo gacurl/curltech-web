@@ -8,6 +8,8 @@ The approved target is one Cloudflare Workers Static Assets project per site, ea
 
 ## Static export
 
+Use the [static-site acceptance procedure and candidate results](static-site-validation.md) for local and hosted verification.
+
 With Node.js 20.9 or later, run `npm ci` and `npm run build`. Next.js uses `output: "export"` to generate the deployable `out/` directory. Keep pages renderable at build time, precompute any dynamic route parameters, and use local assets or an export-compatible image loader. Request-time cookies and headers, Server Actions, ISR, and default Next.js image optimization fall outside the static export contract.
 
 For local verification, point a static server at the absolute path to `out/`. Serve `index.html` at `/`, map the four slashless routes to their matching HTML files, redirect their trailing-slash variants, and serve `404.html` with HTTP 404 for missing paths. For example, use this Nginx server block with its standard MIME types configuration.
