@@ -2,7 +2,7 @@
 
 ## Approved hosting model
 
-`curltechllc.com` is the commercial website. Its canonical repository is `gacurl/gacurl-web`, and Vercel remains its host until an authorized production cutover. `gregcurl.dev` is the professional website. Its replacement will use a separate repository, and its existing GitHub Pages site stays available through replacement acceptance.
+`curltechllc.com` is the commercial website. Its canonical repository is `gacurl/curltech-web`, and Vercel remains its host until an authorized production cutover. `gregcurl.dev` is the professional website. Its replacement will use a separate repository, and its existing GitHub Pages site stays available through replacement acceptance.
 
 The approved target is one Cloudflare Workers Static Assets project per site, each serving a portable Next.js static export and maintaining its own deployment and rollback history. Pages is a viable static host with previews and rollbacks. Workers Static Assets fits the approved model because each project can serve the exported directory without a Worker script and keep its assets tied to a deployable version. [Architecture decision](https://github.com/gacurl/gacurl-web/issues/76#issuecomment-7355715598) · [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/) · [Cloudflare’s Pages-to-Workers comparison](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/)
 
@@ -26,7 +26,7 @@ For a failed initial cutover, restore the prior hostname routing and provider bi
 
 ## Commercial repository rename
 
-In the separate rename issue, inventory Vercel linkage, GitHub App access, webhooks, required checks, and external references. Rename the repository in place to `gacurl/curltech-web`, update clone remotes and affected integrations, and verify issue and history continuity, GitHub checks, and a Vercel preview before connecting Cloudflare to the new slug. Keep Vercel’s production binding in service during the rename. Reserve the original slug to preserve GitHub redirects. Check external action references explicitly because GitHub does not redirect them. [GitHub repository rename guidance](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository)
+The commercial repository was renamed in place from `gacurl/gacurl-web` to `gacurl/curltech-web`. Keep the former slug reserved to preserve GitHub redirects. Use the new slug for clone remotes and integrations, and check external action references explicitly because GitHub does not redirect them. Verify GitHub checks and a Vercel preview before connecting Cloudflare to the new slug. [Issue #84](https://github.com/gacurl/curltech-web/issues/84) · [GitHub repository rename guidance](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository)
 
 ## Pending verification
 

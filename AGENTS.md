@@ -2,9 +2,9 @@
 
 ## Mission and repository boundaries
 
-`gacurl/gacurl-web` is the canonical codebase for `curltechllc.com`, CurlTech LLC’s commercial website. It explains the company’s services, shows credible project work, and gives prospective clients a clear way to make contact.
+`gacurl/curltech-web` is the canonical codebase for `curltechllc.com`, CurlTech LLC’s commercial website. It explains the company’s services, shows credible project work, and gives prospective clients a clear way to make contact.
 
-`gregcurl.dev` is the professional website and will have its own repository, deployment, and rollback path. Preserve the legacy professional website through acceptance of its replacement. The approved rename of this commercial repository to `gacurl/curltech-web` is a separate issue. Preserve the original slug for GitHub redirects after the rename.
+`gregcurl.dev` is the professional website and will have its own repository, deployment, and rollback path. Preserve the legacy professional website through acceptance of its replacement. Keep the former commercial repository slug, `gacurl/gacurl-web`, reserved for GitHub redirects.
 
 Keep the public website focused on commercial content and contact. AssetTrack, Google Workspace email, the professional site, and client systems are outside this repository’s operating scope. Treat sibling repositories as separate projects with their own instructions. Do not import their `AGENTS.md`, agent instructions, or application assumptions.
 
