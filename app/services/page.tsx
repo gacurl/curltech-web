@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import { ConsultationCta } from "../consultation-cta";
+import { sharedOpenGraph } from "../social-metadata";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/services" },
+  openGraph: { ...sharedOpenGraph, url: "/services" }
+};
 
 const serviceAreas = [
   {

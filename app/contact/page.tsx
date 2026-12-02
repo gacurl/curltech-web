@@ -1,3 +1,11 @@
+import type { Metadata } from "next";
+import { sharedOpenGraph } from "../social-metadata";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/contact" },
+  openGraph: { ...sharedOpenGraph, url: "/contact" }
+};
+
 const contactIntents = [
   {
     title: "Workflow cleanup",

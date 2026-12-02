@@ -30,7 +30,9 @@ server {
 }
 ```
 
-Issue #85 local verification used Node.js 24.3.0 and the locked Next.js 16.2.6. The build generated all five public pages, `404.html`, and the static and brand assets. A loopback static server returned HTTP 200 for all five direct URLs and 13 assets, HTTP 308 for the four trailing-slash variants, and HTTP 404 with the exported error page for missing routes and assets. Headless Chrome at 1440 × 900 and 390 × 844 verified client navigation, active links, image loading, contact email links, and theme persistence across reload. The exported canonical and Open Graph URLs still point to `gregcurl.dev`, tracked in #86. Vercel Preview routing and hosted CI results are pending. [Next.js static export guide](https://nextjs.org/docs/app/guides/static-exports)
+Issue #85 local verification used Node.js 24.3.0 and the locked Next.js 16.2.6. The build generated all five public pages, `404.html`, and the static and brand assets. A loopback static server returned HTTP 200 for all five direct URLs and 13 assets, HTTP 308 for the four trailing-slash variants, and HTTP 404 with the exported error page for missing routes and assets. Headless Chrome at 1440 × 900 and 390 × 844 verified client navigation, active links, image loading, contact email links, and theme persistence across reload. Vercel Preview routing and hosted CI results are pending. [Next.js static export guide](https://nextjs.org/docs/app/guides/static-exports)
+
+Issue #86 sets the exported canonical and Open Graph URLs to the apex `https://curltechllc.com` with the corresponding path for each public page. The production apex currently returns HTTP 308 to `www.curltechllc.com`, so the canonical URLs point to a redirect. Aligning the live redirect with the apex canonical is deferred to a separately authorized hosting change.
 
 ## Cost and platform limits
 

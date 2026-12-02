@@ -4,7 +4,7 @@
 
 The checked-in commercial website requires no project-specific environment variables for local development, the build, or application runtime. The application and Next.js configuration do not read any, and the checked-in build workflow supplies none. A local `.env.local` file is unnecessary. See [the example file](../.env.example).
 
-Contact uses a public email link defined in source. The metadata origin is also defined in source and will be corrected under the separate commercial metadata issue.
+Contact uses a public email link defined in source. The commercial metadata origin is defined in source as `https://curltechllc.com`.
 
 ## Obsolete placeholders
 
