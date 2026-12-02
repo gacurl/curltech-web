@@ -1,44 +1,25 @@
-# DNS Cutover Strategy 
+# DNS Migration and Rollback Strategy
 
-## Purpose
-Define a safe and reversible process to transition gregcurl.dev from GitHub Pages to Vercel without downtime.
+## Scope and approvals
 
-## Current State
-- `gregcurl.dev` → GitHub Pages (Jekyll site from `cv`)
-- `assettrack.gregcurl.dev` → DigitalOcean (active app)
+`curltechllc.com` stays on Vercel and `gregcurl.dev` stays on GitHub Pages until their respective website cutovers. Migrate one DNS zone at a time. First move DNS authority to Cloudflare while preserving existing service targets. After the owner accepts that migration, schedule the website cutover to the site’s dedicated Workers Static Assets project.
 
-## Target State
-- `gregcurl.dev` → Vercel (Next.js app)
-- `assettrack.gregcurl.dev` → remains on DigitalOcean
+Before each operation, obtain explicit owner approval identifying the zone or hostnames, the planned changes, success criteria, and rollback triggers and authority. Retain the prior DNS zone and hosting configuration through acceptance. Preserve Google Workspace email, `assettrack.gregcurl.dev` on DigitalOcean, and unrelated client systems. [Hosting strategy](./hosting-strategy.md)
 
-## Strategy (Parallel Build)
-1. Build the new site fully on Vercel using a temporary domain (e.g., vercel.app URL)
-2. Validate:
-   - all routes render
-   - contact flow works
-   - payment flow works (when implemented)
-3. Only after full validation, proceed to DNS cutover
+## 1. Migrate DNS authority
 
-## Cutover Steps
-1. Update DNS records:
-   - point apex/root domain to Vercel
-   - update `www` if applicable
-2. Remove or update GitHub Pages configuration (CNAME in `cv`)
-3. Allow DNS propagation
-4. Verify:
-   - homepage loads from Vercel
-   - all routes function
-   - HTTPS is active
+**Before migration.** Export the current zone and record its registrar delegation, DNSSEC and parent DS state, and restoration settings. Reconcile the destination zone against the provider export and authoritative answers. Record names, types, values, priorities, TTLs, and applicable proxy behavior. Include apex and `www` records, subdomains, wildcard records, delegations, CAA, and service records. Explicitly check MX, SPF, DKIM selectors, DMARC, domain and certificate verification records, and AssetTrack’s DNS target and TLS baseline. Preserve existing service behavior and use DNS-only for copied records that currently resolve directly. Cloudflare’s quick scan can miss records. [Cloudflare full DNS setup](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/)
 
-## Rollback Plan
-- revert DNS records back to GitHub Pages
-- confirm old site resumes control
-- no data loss expected (static site)
+**DNSSEC.** Check the parent for an existing DS record. If the zone is signed and a verified multi-signer migration is unavailable, remove the old DS at the registrar and keep the old zone serving. After verifying removal at the parent, allow at least the full previous parent DS TTL before changing nameservers. Plan for Cloudflare’s conservative 1.5× TTL wait. After the old delegation TTL has elapsed and the Cloudflare zone is stable, enable signing on Cloudflare and publish its matching DS. Verify the chain with validating resolvers. Use multi-signer migration only when both providers support it and the transition and restoration sequence have been verified. [Cloudflare DNSSEC migration](https://developers.cloudflare.com/dns/dnssec/) · [Cloudflare DS TTL guidance](https://developers.cloudflare.com/learning-paths/dns-best-practices/concepts/phase-2/#5-dnssec-preparation-if-currently-enabled)
 
-## Non-Goals
-- No DNS changes in this issue
-- No deployment actions
-- No removal of legacy site
+**Verify and accept.** Confirm the parent delegates to the assigned Cloudflare nameservers. Compare authoritative answers and public recursive answers against the inventory. Confirm the current websites still resolve and serve HTTPS from their original hosts. Verify Google Workspace mail delivery in both directions and inspect authentication results for a test message. Check AssetTrack’s HTTPS and an agreed non-mutating health path, plus the agreed checks for any affected client services. Require stable results across the relevant TTL windows before approving website cutover.
 
-## Result
-A clear, low-risk migration path from GitHub Pages to Vercel.
+**Rollback.** For persistent resolution, DNSSEC, or protected-service failures, invoke the approved rollback. Restore the prior nameserver delegation with the previous zone intact. If a Cloudflare DS was published, remove it and wait for its cached TTL to expire before returning to an authority whose keys do not match it. Keep both zones serving during the transition, then restore the prior signing state as applicable. Recheck delegation, DNSSEC, HTTPS, mail, and protected services. Resolver caches can delay recovery. [Cloudflare DNSSEC rollback guidance](https://developers.cloudflare.com/dns/dnssec/)
+
+## 2. Cut the website over to Cloudflare
+
+**Before cutover.** Verify the intended Worker version on a temporary URL. Record the exact apex and applicable `www` behavior, current DNS records, old provider domain binding, and restoration procedure. Confirm Cloudflare zone status, certificate prerequisites including CAA, and how any conflicting CNAME will be removed and restored. Keep the old deployment and its domain configuration available. [Workers Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
+
+**Verify and accept.** In the approved window, bind only the named website hostnames to the Worker and make the required website record changes. Verify public DNS answers, certificate validity, canonical redirects, direct routes, assets, 404s, and contact links. Recheck protected services and record the deployed Worker version and acceptance evidence.
+
+**Rollback.** If routing, TLS, or critical site checks fail, remove the affected Worker custom domain where necessary, restore the captured website records in the authoritative Cloudflare zone, and confirm or restore the old Vercel or GitHub Pages binding. Verify HTTPS and redirects on the restored site and recheck protected services. This website rollback leaves DNS authority at Cloudflare. For a later release regression with healthy DNS and TLS, restore the prior Worker version instead. [Vercel custom domains](https://vercel.com/docs/domains/set-up-custom-domain) · [GitHub Pages custom domains](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) · [Workers version rollback](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)
