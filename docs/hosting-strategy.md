@@ -8,9 +8,29 @@ The approved target is one Cloudflare Workers Static Assets project per site, ea
 
 ## Static export
 
-Enable `output: "export"` in the static-export follow-on. `next build` will generate the deployable `out/` directory. Keep pages renderable at build time, precompute any dynamic route parameters, and use local assets or an export-compatible image loader. Request-time cookies and headers, Server Actions, ISR, and default Next.js image optimization fall outside the static export contract.
+With Node.js 20.9 or later, run `npm ci` and `npm run build`. Next.js uses `output: "export"` to generate the deployable `out/` directory. Keep pages renderable at build time, precompute any dynamic route parameters, and use local assets or an export-compatible image loader. Request-time cookies and headers, Server Actions, ISR, and default Next.js image optimization fall outside the static export contract.
 
-The commercial checkout does not yet configure static export. Before deployment, verify direct navigation, trailing-slash and redirect behavior, real 404s, asset loading, canonical metadata, and contact links from the exported site. [Next.js static export guide](https://nextjs.org/docs/app/guides/static-exports)
+For local verification, point a static server at the absolute path to `out/`. Serve `index.html` at `/`, map the four slashless routes to their matching HTML files, redirect their trailing-slash variants, and serve `404.html` with HTTP 404 for missing paths. For example, use this Nginx server block with its standard MIME types configuration.
+
+```nginx
+server {
+    listen 127.0.0.1:8080;
+    root /absolute/path/to/out;
+    error_page 404 /404.html;
+
+    location = / { try_files /index.html =404; }
+    location = /404.html { internal; }
+    location ~ ^/(about|projects|services|contact)/$ {
+        return 308 /$1$is_args$args;
+    }
+    location ~ ^/(about|projects|services|contact)$ {
+        try_files $uri.html =404;
+    }
+    location / { try_files $uri =404; }
+}
+```
+
+Issue #85 local verification used Node.js 24.3.0 and the locked Next.js 16.2.6. The build generated all five public pages, `404.html`, and the static and brand assets. A loopback static server returned HTTP 200 for all five direct URLs and 13 assets, HTTP 308 for the four trailing-slash variants, and HTTP 404 with the exported error page for missing routes and assets. Headless Chrome at 1440 × 900 and 390 × 844 verified client navigation, active links, image loading, contact email links, and theme persistence across reload. The exported canonical and Open Graph URLs still point to `gregcurl.dev`, tracked in #86. Vercel Preview routing and hosted CI results are pending. [Next.js static export guide](https://nextjs.org/docs/app/guides/static-exports)
 
 ## Cost and platform limits
 
@@ -30,4 +50,4 @@ The commercial repository was renamed in place from `gacurl/gacurl-web` to `gacu
 
 ## Pending verification
 
-Follow-on issues must establish export compatibility, rename integration behavior, Cloudflare release and rollback behavior, full DNS and DNSSEC inventory, and actual hosting costs. The architecture approval establishes the target. Operational changes require separate authorization.
+Follow-on verification includes hosted routing, rename integration behavior, Cloudflare release and rollback behavior, full DNS and DNSSEC inventory, and actual hosting costs. The architecture approval establishes the target. Operational changes require separate authorization.
