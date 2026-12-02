@@ -1,3 +1,11 @@
+import type { Metadata } from "next";
+import { sharedOpenGraph } from "../social-metadata";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
+  openGraph: { ...sharedOpenGraph, url: "/about" }
+};
+
 const principles = [
   {
     title: "Messy handoffs need structure",

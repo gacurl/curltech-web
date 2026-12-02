@@ -2,35 +2,17 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
 import { SiteNav } from "./site-nav";
+import { sharedOpenGraph } from "./social-metadata";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://gregcurl.dev"),
+  metadataBase: new URL("https://curltechllc.com"),
   title: {
     default: "CurlTech | Operational Systems Practice",
     template: "%s | CurlTech"
   },
   description:
     "CurlTech is a veteran-owned operational systems practice helping teams improve workflow clarity, reliable records, and practical modernization.",
-  alternates: {
-    canonical: "/"
-  },
-  openGraph: {
-    title: "CurlTech | Operational Systems Practice",
-    description:
-      "Practical support for workflow clarity, reliable records, and operational modernization.",
-    url: "https://gregcurl.dev",
-    siteName: "CurlTech",
-    images: [
-      {
-        url: "/brand/curltech-icon-square.png",
-        width: 512,
-        height: 512,
-        alt: "CurlTech"
-      }
-    ],
-    locale: "en_US",
-    type: "website"
-  },
+  openGraph: sharedOpenGraph,
   twitter: {
     card: "summary",
     title: "CurlTech | Operational Systems Practice",
